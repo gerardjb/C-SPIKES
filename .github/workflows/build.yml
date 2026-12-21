@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-14]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -42,13 +42,21 @@ jobs:
       - name: macOS prerequisites
         if: runner.os == 'macOS'
         run: |
-          brew install gcc@14 pkgconf
-          echo "FC=$(brew --prefix gcc@14)/bin/gfortran-14" >> "$GITHUB_ENV"
+          brew install gcc pkgconf
+          GFORTRAN="$(command -v gfortran || true)"
+          if [ -z "$GFORTRAN" ]; then
+            GFORTRAN="$(ls "$(brew --prefix gcc)"/bin/gfortran-* | head -n 1)"
+          fi
+          test -x "$GFORTRAN"
+          echo "FC=$GFORTRAN" >> "$GITHUB_ENV"
           echo "MACOSX_DEPLOYMENT_TARGET=14.0" >> "$GITHUB_ENV"
+      - name: Record runner image for cache key
+        shell: bash
+        run: echo "CSP_CACHE_IMAGE=${ImageOS:-unknown}" >> "$GITHUB_ENV"
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: build/vcpkg-installed
-          key: native-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('vcpkg.json', 'cmake/triplets/*', 'cmake/ports/**', 'scripts/build_native.py') }}
+          key: native-${{ runner.os }}-${{ runner.arch }}-${{ env.CSP_CACHE_IMAGE }}-${{ hashFiles('vcpkg.json', 'cmake/triplets/*', 'cmake/ports/**', 'scripts/build_native.py') }}
       - name: Install the development package
         run: uv sync --locked
       - name: Test Windows wheel repair
