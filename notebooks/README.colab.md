@@ -4,7 +4,7 @@
 
 Select **Runtime -> Change runtime type -> T4 GPU** (or newer), then **Runtime -> Run all**. No Google Drive mount, companion Python files, or source compilation is required.
 
-The notebook creates an isolated Python virtual environment, installs published `c-spikes==0.2.0rc1` binary wheels from PyPI, and sparse-checks out only the required sample recording, parameter, noise, and checkpoint assets from this repository. Allow ~3 GB of downloads (mostly PyTorch CUDA wheels) and ~10 GB of free disk space. Free GPU access is not guaranteed.
+The notebook creates an isolated Python virtual environment (via `uv` when available, with a stdlib `venv` fallback), installs published `c-spikes==0.2.0rc1` binary wheels from PyPI, and sparse-checks out only the required sample recording, parameter, noise, and checkpoint assets from this repository. Allow ~3 GB of downloads (mostly PyTorch CUDA wheels) and ~10 GB of free disk space. On a free Colab Tesla T4 GPU, the full default run takes ~14 minutes end-to-end (~12 minutes for 200 GPU PGAS iterations on a 12 s trace at 122 Hz, and <1 minute each for OASIS, pretrained ENS2, synthetic generation, and 200-epoch live BiophysML/ENS2 training). Free GPU access is not guaranteed.
 
 ## What the notebook demonstrates
 
