@@ -1,6 +1,6 @@
 # Colab fluorescence-to-spikes demo
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/gerardjb/C-SPIKES/blob/colab-standalone/notebooks/cspikes_colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/gerardjb/C-SPIKES/blob/review/colab-standalone/notebooks/cspikes_colab.ipynb)
 
 Select **Runtime -> Change runtime type -> T4 GPU** (or newer), then **Runtime -> Run all**. No Google Drive mount, companion Python files, or source compilation is required.
 
@@ -19,4 +19,4 @@ The notebook creates an isolated Python virtual environment (via `uv` when avail
 
 - Sample recordings originate from [Janelia / DANDI 000168](https://dandiarchive.org/dandiset/000168/draft) (Rozsa et al.; jGCaMP8, Zhang et al.; upstream CC BY 4.0). Associated publication materials are archived at [Code Ocean](https://codeocean.com/capsule/0036463/tree) and [Figshare](https://doi.org/10.6084/m9.figshare.28550441).
 - Native PGAS, PyTorch, and TensorFlow run in separate fresh subprocesses to release CUDA contexts cleanly. Completion and single-window correlations are illustrative and do not establish MCMC convergence or a formal model benchmark.
-- During drafting, both the Colab badge above and `REPO_REF` inside the notebook target the `colab-standalone` branch and `c-spikes==0.2.0rc1`. Update both to `main` (or the release tag) and the final PyPI release version upon merging.
+- During review, both the Colab badge above and `REPO_REF` inside the notebook target the `review/colab-standalone` branch and `c-spikes==0.2.0rc1`. Update both to `main` (or the release tag) and the final PyPI release version upon merging.
