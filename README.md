@@ -171,8 +171,7 @@ in the workflow guide. Do not assume a single symlink repairs every entrypoint.
 Synthetic generation requires native GCaMP and sensor/noise data; ENS2/CASCADE
 training additionally requires their frameworks and training configuration.
 
-A Colab demonstration and broader ingestion routines are planned. They are not
-currently supplied or qualified interfaces.
+An interactive Google Colab demonstration covering OASIS, GPU PGAS, pretrained ENS2 / BiophysML (plus opt-in CASCADE), and BiophysML synthetic-data distillation is available in [notebooks/cspikes_colab.ipynb](notebooks/cspikes_colab.ipynb) (see [notebooks/README.colab.md](notebooks/README.colab.md) for setup notes and the Colab launch link). Broader ingestion routines remain planned.
 
 ## Tests, license, and citation/publication
 
