@@ -26,7 +26,7 @@ jobs:
             backend: ${{ inputs.backend }}
           - os: windows-2022
             backend: ${{ inputs.backend }}
-          - os: macos-14
+          - os: macos-latest
             backend: cpu
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
@@ -44,14 +44,47 @@ jobs:
       - name: macOS prerequisites
         if: runner.os == 'macOS'
         run: |
-          brew install gcc@14 pkgconf
-          echo "FC=$(brew --prefix gcc@14)/bin/gfortran-14" >> "$GITHUB_ENV"
+          brew install micromamba pkgconf
+          GFORTRAN_PREFIX="$RUNNER_TEMP/gfortran"
+          micromamba create -y -p "$GFORTRAN_PREFIX" -c conda-forge --override-channels gfortran_osx-arm64
+          GFORTRAN=""
+          for cand in "$GFORTRAN_PREFIX"/bin/*-gfortran "$GFORTRAN_PREFIX"/bin/gfortran; do
+            if [ -x "$cand" ]; then
+              GFORTRAN="$cand"
+              break
+            fi
+          done
+          test -x "$GFORTRAN"
+          SDKROOT="$(xcrun --show-sdk-path)"
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat <<EOF > "$RUNNER_TEMP/bin/gfortran"
+          #!/usr/bin/env bash
+          export PATH="$GFORTRAN_PREFIX/bin:\$PATH"
+          export SDKROOT="$SDKROOT"
+          exec "$GFORTRAN" "\$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/gfortran"
+          echo 'program t; print *, 1; end' > "$RUNNER_TEMP/t.f90"
+          MACOSX_DEPLOYMENT_TARGET=14.0 "$RUNNER_TEMP/bin/gfortran" "$RUNNER_TEMP/t.f90" -o "$RUNNER_TEMP/t"
+          "$RUNNER_TEMP/t"
+          vtool -show-build "$GFORTRAN_PREFIX/lib/libgfortran.5.dylib" | grep -E 'minos|sdk' || true
+          echo "FC=$RUNNER_TEMP/bin/gfortran" >> "$GITHUB_ENV"
+          echo "SDKROOT=$SDKROOT" >> "$GITHUB_ENV"
           echo "MACOSX_DEPLOYMENT_TARGET=14.0" >> "$GITHUB_ENV"
+      - name: Record runner image for cache key
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          TAG="${ImageOS:-unknown}"
+          if [ "${RUNNER_OS:-}" = "macOS" ]; then
+            TAG="${TAG}-cf-gfortran"
+          fi
+          echo "CSP_CACHE_IMAGE=$TAG" >> "$GITHUB_ENV"
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         if: runner.os != 'Linux'
         with:
           path: build/vcpkg-installed
-          key: native-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('vcpkg.json', 'cmake/triplets/*', 'cmake/ports/**', 'scripts/build_native.py') }}
+          key: native-${{ runner.os }}-${{ runner.arch }}-${{ env.CSP_CACHE_IMAGE }}-${{ hashFiles('vcpkg.json', 'cmake/triplets/*', 'cmake/ports/**', 'scripts/build_native.py') }}
       - name: Build repaired CPython 3.11–3.14 wheels
         env:
           WHEEL_BACKEND: ${{ matrix.backend }}
