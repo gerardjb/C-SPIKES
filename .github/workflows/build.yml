@@ -54,11 +54,19 @@ jobs:
           done
           test -x "$GFORTRAN"
           SDKROOT="$(xcrun --show-sdk-path)"
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat <<EOF > "$RUNNER_TEMP/bin/gfortran"
+          #!/usr/bin/env bash
+          export PATH="$GFORTRAN_PREFIX/bin:\$PATH"
+          export SDKROOT="$SDKROOT"
+          exec "$GFORTRAN" "\$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/gfortran"
           echo 'program t; print *, 1; end' > "$RUNNER_TEMP/t.f90"
-          SDKROOT="$SDKROOT" MACOSX_DEPLOYMENT_TARGET=14.0 "$GFORTRAN" "$RUNNER_TEMP/t.f90" -o "$RUNNER_TEMP/t"
+          MACOSX_DEPLOYMENT_TARGET=14.0 "$RUNNER_TEMP/bin/gfortran" "$RUNNER_TEMP/t.f90" -o "$RUNNER_TEMP/t"
           "$RUNNER_TEMP/t"
           vtool -show-build "$GFORTRAN_PREFIX/lib/libgfortran.5.dylib" | grep -E 'minos|sdk' || true
-          echo "FC=$GFORTRAN" >> "$GITHUB_ENV"
+          echo "FC=$RUNNER_TEMP/bin/gfortran" >> "$GITHUB_ENV"
           echo "SDKROOT=$SDKROOT" >> "$GITHUB_ENV"
           echo "MACOSX_DEPLOYMENT_TARGET=14.0" >> "$GITHUB_ENV"
       - name: Record runner image for cache key
