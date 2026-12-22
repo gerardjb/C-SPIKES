@@ -63,7 +63,7 @@ def build_synthetic_ground_truth_from_pgas(
     # Build GCaMP model with these parameters
     import c_spikes.pgas.pgas_bound as pgas
 
-    gparams = np.loadtxt(gparam_path)
+    gparams = _load_gparam_values(gparam_path)
     gcamp = pgas.GCaMP(gparams, cparams)
 
     # Default noise directory colocated with syn_gen module
@@ -159,6 +159,20 @@ def _parse_param_samples_source(source: Path | str) -> tuple[Path, Optional[int]
             trial_index = int(trial_text)
             break
     return Path(text), trial_index
+
+
+def _load_gparam_values(gparam_path: Path | str) -> np.ndarray:
+    """Load GCaMP sensor parameter values from whitespace- or comma-delimited .dat files."""
+    path = Path(gparam_path)
+    tokens: list[str] = []
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.split("#", 1)[0].replace(",", " ").strip()
+        if line:
+            tokens.extend(line.split())
+    values = np.asarray([float(tok) for tok in tokens], dtype=np.float64)
+    if values.size == 0:
+        raise ValueError(f"No numeric GCaMP parameters found in {path}")
+    return values
 
 
 def _load_pgas_parameter_samples(
