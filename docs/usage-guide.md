@@ -1,9 +1,8 @@
 # Detailed workflows
 
-For prerequisites, tested configurations and a first example, start with the
-[root README](../README.md). Run the commands below from a complete checkout after
-preparing the required dependencies. These are available workflows, not a claim
-that every backend/platform combination has been validated.
+For installation and a quick first run, start with the
+[root README](../README.md). The sections below cover detailed CLI, GUI,
+BiophysSMC/PGAS, OASIS, and BiophysML workflows.
 
 ## OASIS spike inference
 

@@ -1,3 +1,6 @@
+import numpy as np
+
+from c_spikes.syn_gen import _load_gparam_values
 from c_spikes.syn_gen.synth_gen import synth_gen
 
 
@@ -37,3 +40,14 @@ def test_syn_gen_noise_subset_reproducible(tmp_path):
 
     assert subset_a == subset_b
     assert len(subset_a) == 2
+
+
+def test_load_gparam_values_accepts_whitespace_and_trailing_commas(tmp_path):
+    ws_file = tmp_path / "ws.dat"
+    ws_file.write_text("1.5e-7\n25.2\n# comment\n3.0\n", encoding="utf-8")
+    comma_file = tmp_path / "comma.dat"
+    comma_file.write_text("1.5e-7,\n25.2,\n3.0", encoding="utf-8")
+
+    expected = np.array([1.5e-7, 25.2, 3.0], dtype=np.float64)
+    assert np.allclose(_load_gparam_values(ws_file), expected)
+    assert np.allclose(_load_gparam_values(comma_file), expected)

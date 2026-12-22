@@ -70,7 +70,9 @@ class synth_gen():
       import c_spikes.pgas.pgas_bound as pgas
 
       # Default GCaMP parameter file colocated with the PGAS module
-      Gparams = np.loadtxt(DEFAULT_GPARAM)
+      from c_spikes.syn_gen import _load_gparam_values
+
+      Gparams = _load_gparam_values(DEFAULT_GPARAM)
       self.gcamp = pgas.GCaMP(Gparams, np.array(cell_params, dtype=np.float64, copy=True))
     else:
       self.gcamp = GCaMP_model

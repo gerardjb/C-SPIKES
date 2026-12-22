@@ -12,7 +12,7 @@ configuration. The commands below add test targets to an existing configuration;
 they are not a complete dependency-installation or clean-build recipe. Project
 name/version, Python, NumPy, pybind11, GSL, JsonCpp and the numerical-library and
 Kokkos dependencies must already be configured for this source revision. Consult
-the [installation guide](../README.md) and [dependency notes](../kokkos_install.md),
+the [build and release guide](build-and-release.md) and [developer notes](developer_notes.md),
 and verify their assumptions against your environment before building.
 
 For GPU tests, use CUDA-enabled Kokkos, a compatible host compiler/CUDA toolkit
