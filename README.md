@@ -2,7 +2,7 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/gerardjb/C-SPIKES/blob/main/notebooks/cspikes_colab.ipynb)
 
-**C-SPIKES** is an end-to-end toolkit for inferring neuronal action potentials from calcium imaging fluorescence (ΔF/F). It combines biophysical particle Gibbs sampling (**BiophysSMC / PGAS**), PGAS-guided synthetic data generation and supervised model training (**BiophysML**), and unified interfaces for **OASIS**, **ENS2**, and **CASCADE**—available through a Python API, command-line interface (`c-spikes`), desktop GUI (`c-spikes-gui`), and Google Colab.
+**C-SPIKES** is an end-to-end toolkit for inferring neuronal action potentials from calcium imaging fluorescence (ΔF/F). It combines biophysical particle Gibbs sampling (**BiophysSMC / PGAS**), PGAS-guided synthetic data generation and supervised model training (**BiophysML**), and unified interfaces for **OASIS**, **ENS2**, and **CASCADE**—available via a Python API, command-line interface (`c-spikes`), desktop GUI (`c-spikes-gui`), and Google Colab.
 
 The PyPI distribution is `c-spikes` and the Python import package is `c_spikes` (`import c_spikes`).
 
@@ -17,7 +17,7 @@ Launch the standalone [Colab demo notebook](https://colab.research.google.com/gi
 ## Installation
 
 Prebuilt wheels support **Python 3.11–3.14** on:
-- **Linux x86-64 / ARM64** and **Windows x86-64** (CPU OpenMP + CUDA; requires glibc ≥ 2.28 on Linux; ARM CUDA targets SBSA servers rather than Jetson)
+- **Linux x86-64 / ARM64** and **Windows x86-64** (CPU OpenMP + CUDA; requires glibc ≥ 2.28 on Linux; ARM CUDA targets SBSA servers)
 - **Apple Silicon macOS 14+** (CPU OpenMP)
 
 Every wheel includes CPU OASIS and CPU PGAS. CUDA execution needs only a compatible NVIDIA driver—no separate system CUDA toolkit or extra pip index is required.
@@ -37,11 +37,9 @@ pip install "c-spikes[cascade]"  # TensorFlow for CASCADE (Python 3.11-3.13)
 pip install "c-spikes[all]"      # All optional extras (Python 3.11-3.13)
 ```
 
-*(For building from source or developing C-SPIKES locally, see the [build and release guide](https://github.com/gerardjb/C-SPIKES/blob/main/docs/build-and-release.md).)*
+### Selecting GPU vs. CPU for PGAS
 
-### Choosing GPU vs. CPU for PGAS
-
-**GPU PGAS** is the recommended path for real recordings; CPU PGAS is intended for quick smoke tests rather than long inference runs. Set `C_SPIKES_PGAS_BACKEND=cuda` for CLI/workflow runs, or select the backend explicitly in Python:
+**GPU PGAS** is the recommended path for real recordings; CPU PGAS is best suited for short smoke checks. Set `C_SPIKES_PGAS_BACKEND=cuda` for CLI/workflow runs, or select the backend explicitly in Python:
 
 ```python
 from c_spikes.pgas import get_backend
@@ -67,7 +65,7 @@ c-spikes-gui
 
 Run `c-spikes --help` (or `python -m c_spikes.cli.run --help`) to see all batch inference and evaluation options.
 
-From a repository checkout, you can run a quick **OASIS-only** smoke check on the first epoch of a supplied jGCaMP8f recording without loading ML checkpoints:
+From a repository checkout, you can run a quick **OASIS-only** check on the first epoch of a supplied jGCaMP8f recording without loading ML checkpoints:
 
 ```bash
 python scripts/demo_compare_methods.py \
@@ -76,7 +74,7 @@ python scripts/demo_compare_methods.py \
   --run-oasis --skip-pgas --skip-ens2 --skip-cascade --no-cache
 ```
 
-Add `--plot` for an interactive fluorescence / ground-truth / inference overlay. OASIS outputs continuous nonnegative event amplitudes (not calibrated spike probabilities); see the [detailed workflows guide](https://github.com/gerardjb/C-SPIKES/blob/main/docs/usage-guide.md) for full GPU PGAS, ENS2, CASCADE, and BiophysML examples.
+Add `--plot` for an interactive fluorescence / ground-truth / inference overlay. OASIS outputs continuous nonnegative event amplitudes (rather than calibrated spike probabilities). See the [detailed workflows guide](https://github.com/gerardjb/C-SPIKES/blob/main/docs/usage-guide.md) for full GPU PGAS, ENS2, CASCADE, and BiophysML examples.
 
 ---
 
@@ -104,13 +102,13 @@ savemat("my_recording.mat", {
 })
 ```
 
-Nonfinite time/fluorescence samples are filtered automatically. OASIS requires regular within-trial sampling, and PGAS requires constants/sensor parameters appropriate for your indicator. Validate a directory of `.mat` files before opening in the GUI with:
+Nonfinite time/fluorescence samples are filtered automatically. OASIS requires regular within-trial sampling, and PGAS uses sensor-specific constants/parameters (defaulting to bundled GCaMP8 parameters; override via `--pgas-constants` / `--pgas-gparam` or the Python API for other indicators such as jGCaMP8m). Validate a directory of `.mat` files before opening in the GUI with:
 
 ```bash
 python scripts/validate_gui_mat.py --data-dir /path/to/data --deep
 ```
 
-The CLI, GUI, and synthetic-generation APIs load default GCaMP parameters from the installed package; override them with `--pgas-constants` / `--pgas-gparam` (or the corresponding Python arguments) for other sensors (e.g., jGCaMP8m). Pretrained checkpoints in the repository live under:
+Pretrained checkpoints in the repository live under:
 - `Pretrained_models/BiophysML/bio_ml_ens2_synth_comparison_k1_r12_s2p0_d0p45_sb11000`
 - `Pretrained_models/ENS2/ens2_published`
 - `Pretrained_models/CASCADE/Cascade_Universal_30Hz`
@@ -130,24 +128,17 @@ The CLI, GUI, and synthetic-generation APIs load default GCaMP parameters from t
 
 ---
 
-## Development, source builds, and testing
+## For developers
 
-Developer setup, native C++/CUDA compilation, wheel packaging, and validation guides live under `docs/` and `tests/`:
-
-- **Building from source & release wheels**: [docs/build-and-release.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/build-and-release.md) (`uv sync`, local CPU/CUDA wheel builds, toolkit provisioning, platform matrix)
-- **Native architecture & Kokkos notes**: [docs/combined-wheels.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/combined-wheels.md) · [docs/kokkos_install.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/kokkos_install.md)
-- **GPU options, validation & diagnostics**: [docs/pgas_gpu_options.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/pgas_gpu_options.md) · [docs/pgas_gpu_validation.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/pgas_gpu_validation.md) · [docs/observational-diagnostics.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/observational-diagnostics.md)
-- **Test profiles & historical provider notes**: [tests/README.md](https://github.com/gerardjb/C-SPIKES/blob/main/tests/README.md) · [docs/numerical-provider-linux.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/numerical-provider-linux.md) · [docs/native-core-installation.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/native-core-installation.md)
+Building from source (`uv sync`), native C++/CUDA compilation, wheel packaging, Kokkos notes, and test profiles are documented in [docs/developer_notes.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/developer_notes.md) and [docs/build-and-release.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/build-and-release.md).
 
 ---
 
-## License, citation, and publication
+## License and citation
 
-C-SPIKES is distributed under the [GNU GPL v3 license](https://github.com/gerardjb/C-SPIKES/blob/main/LICENSE). Retain applicable third-party notices; [src/c_spikes/oasis/PROVENANCE.md](https://github.com/gerardjb/C-SPIKES/blob/main/src/c_spikes/oasis/PROVENANCE.md) documents OASIS source attribution and local modifications. Model and dataset licenses/attributions apply separately from the code license.
+C-SPIKES is distributed under the [GNU GPL v3 license](https://github.com/gerardjb/C-SPIKES/blob/main/LICENSE). Retain applicable third-party notices; [src/c_spikes/oasis/PROVENANCE.md](https://github.com/gerardjb/C-SPIKES/blob/main/src/c_spikes/oasis/PROVENANCE.md) documents OASIS source attribution and local modifications. Model and dataset licenses apply separately from the code license.
 
-When reporting results, identify the software version/revision, inference method, and parameter/model settings, and cite the associated publication and archived records:
+When reporting results, identify the software version, inference method, and parameter/model settings, and cite the publication and archived materials:
 - **Publication reference**: [docs/PUBLICATION_REFERENCE.md](https://github.com/gerardjb/C-SPIKES/blob/main/docs/PUBLICATION_REFERENCE.md)
 - **Code Ocean capsule**: [codeocean.com/capsule/0036463/tree](https://codeocean.com/capsule/0036463/tree)
 - **Figshare archive**: [doi:10.6084/m9.figshare.28550441](https://doi.org/10.6084/m9.figshare.28550441)
-
-This repository is actively maintained and is not claimed to be identical to the archived capsule or to reproduce every manuscript figure verbatim.
