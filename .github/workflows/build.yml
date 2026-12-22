@@ -3,7 +3,17 @@ name: Build and test
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - "docs/**"
+      - "notebooks/**"
+      - "**.md"
+      - "LICENSE"
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "notebooks/**"
+      - "**.md"
+      - "LICENSE"
   workflow_dispatch:
   workflow_call:
 
